@@ -1,40 +1,60 @@
 package ru.yandex.praktikum.pageobject;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.JavascriptExecutor;
 
 public class MainPage {
 
-        // URL главной страницы  https://qa-scooter.education-services.ru/
+    private WebDriver driver;
 
-        // Кнопка "Заказать" сверху ("//button[contains(@class,'Button_Button__ra12g') and text()='Заказать']")[0]
+    public MainPage(WebDriver driver) {
+        this.driver = driver;
+    }
 
+    // URL главной страницы
+    public static final String URL = "https://qa-scooter.education-services.ru/";
 
-        // Кнопка "Заказать" снизу ("//button[contains(@class,'Button_Button__ra12g') and text()='Заказать']")[1]
+    // Открыть страницу
+    public void open() {
+        driver.get(URL);
+    }
 
-        // Раздел "Вопросы о важном"  //div[contains(@class,'Home_SubHeader') and text()='Вопросы о важном']
+    // Кнопка "Заказать" сверху
+    private By orderButtonTop = By.xpath(
+            "//button[contains(@class,'Button_Button') and not(contains(@class,'Button_Middle'))]"
+    );
 
-        // Список вопросов FAQ
-        // Вопрос 1 //div[@id='accordion__heading-0'] текст :Сколько это стоит? И как оплатить?
-        // Ответ 1 //div[@id='accordion__panel-0']   текст :Сутки — 400 рублей. Оплата курьеру — наличными или картой.
+    // Кнопка "Заказать" снизу
+    private By orderButtonBottom = By.xpath(
+            "//button[contains(@class,'Button_Middle')]"
+    );
 
-        // Вопрос 2 //div[@id='accordion__heading-1'] текст :Хочу сразу несколько самокатов! Так можно?
-        // Ответ 2 //div[@id ='accordion__panel-1']  текст :Пока что у нас так: один заказ — один самокат. Если хотите покататься с друзьями, можете просто сделать несколько заказов — один за другим.
+    public void clickOrderTop() {
+        driver.findElement(orderButtonTop).click();
+    }
 
-        // Вопрос 3 //div[@id='accordion__heading-2'] текст :Как рассчитывается время аренды?
-        // Ответ 3  //div[@id ='accordion__panel-2'] текст :Допустим, вы оформляете заказ на 8 мая. Мы привозим самокат 8 мая в течение дня. Отсчёт времени аренды начинается с момента, когда вы оплатите заказ курьеру. Если мы привезли самокат 8 мая в 20:30, суточная аренда закончится 9 мая в 20:30.
+    public void clickOrderBottom() {
+        driver.findElement(orderButtonBottom).click();
+    }
 
-        // Вопрос 4 //div[@id='accordion__heading-3'] текст :Можно ли заказать самокат прямо на сегодня?
-        // Ответ 4  //div[@id ='accordion__panel-3'] текст :Только начиная с завтрашнего дня. Но скоро станем расторопнее.
+    // ===== FAQ =====
 
-        // Вопрос 5  //div[@id='accordion__heading-4'] текс :Можно ли продлить заказ или вернуть самокат раньше?
-        // Ответ 5   //div[@id ='accordion__panel-4'] текст :Пока что нет! Но если что-то срочное — всегда можно позвонить в поддержку по красивому номеру 1010.
+    public void clickQuestion(int index) {
+        By question = By.id("accordion__heading-" + index);
+        scrollToElement(question);
+        driver.findElement(question).click();
+    }
 
-        // Вопрос 6 //div[@id='accordion__heading-5'] текст :Вы привозите зарядку вместе с самокатом?
-        // Ответ 6  //div[@id ='accordion__panel-5']  текст :Самокат приезжает к вам с полной зарядкой. Этого хватает на восемь суток — даже если будете кататься без передышек и во сне. Зарядка не понадобится.
+    public String getAnswerText(int index) {
+        By answer = By.id("accordion__panel-" + index);
+        return driver.findElement(answer).getText();
+    }
 
-        // Вопрос 7 //div[@id='accordion__heading-6'] текст :Можно ли отменить заказ?
-        // Ответ 7 //div[@id ='accordion__panel-6'] текст :Да, пока самокат не привезли. Штрафа не будет, объяснительной записки тоже не попросим. Все же свои.
-
-        // Вопрос 8 //div[@id='accordion__heading-7'] текст :Я жизу за МКАДом, привезёте?
-        // Ответ 8 //div[@id ='accordion__panel-7']  текст :Да, обязательно. Всем самокатов! И Москве, и Московской области.
-
+    // Скролл
+    public void scrollToElement(By element) {
+        ((JavascriptExecutor) driver)
+                .executeScript("arguments[0].scrollIntoView();", driver.findElement(element));
     }
 }
