@@ -13,7 +13,7 @@ public class OrderPage {
 
     public OrderPage(WebDriver driver) {
         this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
     }
 
     // ===== Первая страница =====
@@ -33,13 +33,13 @@ public class OrderPage {
     private By comment = By.xpath("//input[@placeholder='Комментарий для курьера']");
     private By orderButton = By.xpath("(//button[text()='Заказать'])[2]");
 
-    // ===== МОДАЛКА подтверждения =====
+    // ===== МОДАЛКА =====
 
-    private By confirmYesButton = By.xpath("//div[contains(@class,'Order_Modal')]//button[text()='Да']");
+    private By confirmYesButton = By.xpath("//button[text()='Да']");
 
-    // ===== Успех =====
+    // ===== УСПЕХ =====
 
-    private By orderSuccessPopup = By.xpath("//*[contains(.,'Заказ оформлен')]");
+    private By orderSuccessPopup = By.xpath("//*[contains(text(),'Заказ оформлен')]");
 
     // =========================
     // ПЕРВАЯ СТРАНИЦА
@@ -100,33 +100,32 @@ public class OrderPage {
     }
 
     public void clickOrder() {
-        WebElement button = wait.until(
+        WebElement btn = wait.until(
                 ExpectedConditions.elementToBeClickable(orderButton)
         );
-        button.click();
+        btn.click();
 
-        // ЖДЁМ появления модалки подтверждения
+        // ждём появления кнопки "Да"
         wait.until(ExpectedConditions.visibilityOfElementLocated(confirmYesButton));
     }
 
     // =========================
-    // ИСПРАВЛЕНО: КНОПКА "ДА"
+    // ПОДТВЕРЖДЕНИЕ ЗАКАЗА
     // =========================
 
     public void confirmOrder() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
-
-
-
-        WebElement btn = wait.until(
+        WebElement yesBtn = wait.until(
                 ExpectedConditions.elementToBeClickable(confirmYesButton)
         );
 
-        btn.click();
+        yesBtn.click();
+
+        // ждём исчезновения модалки
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(confirmYesButton));
     }
 
     // =========================
-    // УСПЕШНЫЙ ЗАКАЗ
+    // ПРОВЕРКА УСПЕХА
     // =========================
 
     public boolean isOrderSuccessDisplayed() {
